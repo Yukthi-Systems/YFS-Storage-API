@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+#
+# Release build, run by .github/workflows/release.yml when a v* tag is pushed.
+# Try it locally, without publishing: make snapshot
+version: 2
+
+project_name: yfs-storage-api
+
+builds:
+  - main: ./cmd/server
+    binary: yfs-storage-api
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}" # reproducible builds
+    goos: [linux]
+    goarch: [amd64, arm64]
+
+archives:
+  - name_template: "{{ .ProjectName }}-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
+    wrap_in_directory: true
+    formats: [tar.gz]
+    files:
+      - README.md
+      - LICENSE
+      - .env-example
+      - deploy/yfs-storage-api.env
+      - deploy/yfs-storage-api.service
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+# One SPDX software bill of materials per archive (needs syft on the PATH).
+sboms:
+  - artifacts: archive
+
+nfpms:
+  - package_name: yfs-storage-api
+    file_name_template: "{{ .ConventionalFileName }}"
+    vendor: Yukthi Systems Private Limited
+    maintainer: Yukthi Systems <connect@yukthi.com>
+    homepage: https://github.com/Yukthi-Systems/YFS-Storage-API
+    description: |-
+      Storage gateway for the YFS platform.
+      Handles resumable (tus) uploads, downloads and WOPI online editing
+      in front of file storage.
+    license: GPL-3.0-only
+    section: net
+    formats: [deb, rpm]
+    bindir: /usr/bin
+    contents:
+      - src: deploy/yfs-storage-api.service
+        dst: /usr/lib/systemd/system/yfs-storage-api.service
+        file_info:
+          mode: 0644
+      # noreplace: an upgrade keeps the edited file (a conffile on Debian).
+      # 0600: it holds the API tokens and the encryption key.
+      - src: deploy/yfs-storage-api.env
+        dst: /etc/yfs-storage-api/env
+        type: config|noreplace
+        file_info:
+          mode: 0600
+      - src: LICENSE
+        dst: /usr/share/doc/yfs-storage-api/copyright
+        file_info:
+          mode: 0644
+      - src: README.md
+        dst: /usr/share/doc/yfs-storage-api/README.md
+        file_info:
+          mode: 0644
+    scripts:
+      postinstall: deploy/packaging/postinstall.sh
+      preremove: deploy/packaging/preremove.sh
+      postremove: deploy/packaging/postremove.sh
+    # useradd, systemctl, and the root certificates for HTTPS callbacks.
+    # Redis is only recommended: it often runs on another host.
+    overrides:
+      deb:
+        dependencies: [ca-certificates, passwd, systemd]
+        recommends: [redis-server]
+      rpm:
+        dependencies: [ca-certificates, shadow-utils, systemd]
+        recommends: [redis]
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - '^(docs|test|chore|ci)(\(.+\))?!?:'
+      - '^Merge '
+
+release:
+  prerelease: auto # v1.0.0-rc.1 is not marked as "latest"

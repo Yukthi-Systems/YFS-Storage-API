@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -30,7 +31,17 @@ import (
 	"github.com/Yukthi-Systems/YFS-Storage-API/internal/utils"
 )
 
+// version is set by the release build (-ldflags "-X main.version=...").
+var version = "dev"
+
 func main() {
+	showVersion := flag.Bool("version", false, "print the version and exit")
+	flag.Parse()
+	if *showVersion {
+		fmt.Println("yfs-storage-api", version)
+		return
+	}
+
 	if err := run(); err != nil {
 		slog.Error("server exited with error", "error", err)
 		os.Exit(1)
@@ -51,6 +62,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("initializing storage driver %q: %w", cfg.StorageDriver, err)
 	}
+	logger.Info("starting", "version", version)
 	logger.Info("storage driver initialized", "driver", cfg.StorageDriver)
 
 	rdb := redis.NewClient(&redis.Options{

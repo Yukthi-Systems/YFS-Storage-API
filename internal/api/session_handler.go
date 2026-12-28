@@ -226,7 +226,7 @@ type createWOPISessionRequest struct {
 	// Rust API — same convention as upload/download's FileLocation.
 	FileLocation string `json:"file_location"`
 	// ServerHost is the storage node's public host for this file (e.g.
-	// "https://store-1.files.test.yukthi.net"), folded into the
+	// "https://store-1.files.example.com"), folded into the
 	// returned WOPI URL so Collabora calls the node that actually holds
 	// the file — the WOPI equivalent of DownloadFileInput.HostedAt.
 	ServerHost string `json:"server_host"`
