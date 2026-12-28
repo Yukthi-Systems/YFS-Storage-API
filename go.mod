@@ -1,6 +1,6 @@
 module github.com/Yukthi-Systems/YFS-Storage-API
 
-go 1.25.8
+go 1.26.12
 
 require (
 	github.com/google/uuid v1.6.0
