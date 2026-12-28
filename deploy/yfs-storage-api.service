@@ -1,0 +1,47 @@
+[Unit]
+Description=YFS Storage API
+Documentation=https://github.com/Yukthi-Systems/YFS-Storage-API
+Wants=network-online.target
+After=network-online.target redis.service redis-server.service
+
+[Service]
+Type=simple
+User=yfs-storage-api
+Group=yfs-storage-api
+EnvironmentFile=/etc/yfs-storage-api/env
+ExecStart=/usr/bin/yfs-storage-api
+StateDirectory=yfs-storage-api
+StateDirectoryMode=0750
+LogsDirectory=yfs-storage-api
+LogsDirectoryMode=0750
+WorkingDirectory=/var/lib/yfs-storage-api
+UMask=0027
+Restart=on-failure
+RestartSec=5s
+# Longer than SHUTDOWN_TIMEOUT, so that open requests can finish.
+TimeoutStopSec=30s
+LimitNOFILE=65536
+
+# Hardening. "full" makes /usr, /boot and /etc read-only and leaves other
+# paths to file permissions, so storage can live on any mounted disk.
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

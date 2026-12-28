@@ -132,7 +132,7 @@ type Config struct {
 	LogMaxAgeDays int
 
 	// RustCallbackBaseURL is the Rust API's own base URL, e.g.
-	// "https://yfs-api.test.yukthi.net", used by the Storage API to
+	// "https://yfs-api.example.com", used by the Storage API to
 	// report file create/delete events back to it (see internal/rustapi).
 	RustCallbackBaseURL string
 	// RustCallbackAPIKey authenticates the Storage API to the Rust
@@ -196,7 +196,7 @@ func Load() (*Config, error) {
 		LogMaxBackups: getEnvInt("LOG_MAX_BACKUPS", 7),
 		LogMaxAgeDays: getEnvInt("LOG_MAX_AGE_DAYS", 30),
 
-		RustCallbackBaseURL: getEnv("RUST_CALLBACK_BASE_URL", "https://yfs-api.test.yukthi.net"),
+		RustCallbackBaseURL: getEnv("RUST_CALLBACK_BASE_URL", ""),
 		RustCallbackAPIKey:  getEnv("RUST_CALLBACK_API_KEY", ""),
 	}
 
@@ -209,6 +209,9 @@ func Load() (*Config, error) {
 func (c *Config) validate() error {
 	if c.RustAPIToken == "" {
 		return fmt.Errorf("config: RUST_API_TOKEN is required")
+	}
+	if c.RustCallbackBaseURL == "" {
+		return fmt.Errorf("config: RUST_CALLBACK_BASE_URL is required")
 	}
 	if c.RedisAddr == "" {
 		return fmt.Errorf("config: REDIS_ADDR is required")

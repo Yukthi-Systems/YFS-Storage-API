@@ -35,7 +35,7 @@ type Client struct {
 // Config carries the dependencies used to construct a Client.
 type Config struct {
 	// BaseURL is the Rust API's own base URL, e.g.
-	// "https://yfs-api.test.yukthi.net".
+	// "https://yfs-api.example.com".
 	BaseURL string
 	// APIKey authenticates the Storage API to the Rust API, sent as the
 	// x-api-key header.
