@@ -13,7 +13,7 @@ A Go storage gateway that sits in front of file storage (local disk today, S3-co
 
 ## Requirements
 
-- Go 1.25+
+- Go 1.26.12+
 - Redis (session store)
 - A local disk path for file storage
 
